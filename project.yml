@@ -1,0 +1,69 @@
+name: P100Driver
+
+options:
+  deploymentTarget:
+    macOS: "14.0"
+
+targets:
+
+  P100Driver:
+    type: driver-extension
+    platform: macOS
+
+    sources:
+      - path: Driver
+
+    settings:
+      base:
+        PRODUCT_NAME: P100Driver
+        PRODUCT_BUNDLE_IDENTIFIER: dev.tensorium.P100Driver
+
+        SDKROOT: driverkit
+        DRIVERKIT_DEPLOYMENT_TARGET: "23.0"
+
+        INFOPLIST_FILE: Driver/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Driver/P100Driver.entitlements
+
+        CLANG_CXX_LANGUAGE_STANDARD: c++20
+
+        OTHER_LDFLAGS:
+          - "$(inherited)"
+          - "-framework"
+          - "PCIDriverKit"
+
+    dependencies:
+      - sdk: DriverKit.framework
+
+    scheme:
+      gatherCoverageData: false
+
+
+  P100Host:
+    type: application
+    platform: macOS
+
+    sources:
+      - path: HostApp
+
+    settings:
+      base:
+        PRODUCT_NAME: P100Host
+        PRODUCT_BUNDLE_IDENTIFIER: dev.tensorium.P100Host
+
+        MACOSX_DEPLOYMENT_TARGET: "14.0"
+
+        INFOPLIST_FILE: HostApp/Info.plist
+        CODE_SIGN_ENTITLEMENTS: HostApp/HostApp.entitlements
+
+        CLANG_ENABLE_OBJC_ARC: YES
+        CLANG_CXX_LANGUAGE_STANDARD: c++20
+
+    dependencies:
+      - target: P100Driver
+        embed: true
+
+      - sdk: Foundation.framework
+      - sdk: SystemExtensions.framework
+
+    scheme:
+      gatherCoverageData: false

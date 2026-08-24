@@ -1,0 +1,16 @@
+#ifndef P100Driver_h
+#define P100Driver_h
+
+#include <DriverKit/IOService.iig>
+
+class P100Driver : public IOService
+{
+public:
+    virtual bool init() override;
+    virtual void free() override;
+
+    virtual kern_return_t Start(IOService *provider) override;
+    virtual kern_return_t Stop(IOService *provider) override;
+};
+
+#endif
