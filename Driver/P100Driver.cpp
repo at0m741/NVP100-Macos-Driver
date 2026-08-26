@@ -140,10 +140,10 @@ kern_return_t IMPL(P100Driver, Start) {
     return kIOReturnError;
   }
 
-  ret = PCI::probeBAR5Status(ivars->pciDevice);
+  ret = PCI::probeVega10BootstrapState(ivars->pciDevice);
 
   if (ret != kIOReturnSuccess) {
-    P100Log("bounded BAR5 status probe failed: 0x%{public}x", ret);
+    P100Log("bounded Vega 10 bootstrap report failed: 0x%{public}x", ret);
     ivars->pciDevice->Close(this, 0);
     ivars->pciDevice = nullptr;
     return ret;

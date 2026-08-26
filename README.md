@@ -165,6 +165,6 @@ DEXT logs and menu bar status.
 Stream host and DEXT logs during activation or device attachment:
 
 ```sh
-log stream --style compact \
+/usr/bin/log stream --style compact \
   --predicate 'process == "P100Host" OR process == "dev.tensorium.P100Driver"'
 ```
