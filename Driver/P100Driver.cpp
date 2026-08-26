@@ -149,6 +149,17 @@ kern_return_t IMPL(P100Driver, Start) {
     return ret;
   }
 
+  ret = PCI::probeVega10OptionROM(ivars->pciDevice);
+
+  if (ret == kIOReturnUnsupported || ret == kIOReturnNotReady) {
+    P100Log("Expansion ROM headers unavailable: 0x%{public}x", ret);
+  } else if (ret != kIOReturnSuccess) {
+    P100Log("bounded Expansion ROM probe failed: 0x%{public}x", ret);
+    ivars->pciDevice->Close(this, 0);
+    ivars->pciDevice = nullptr;
+    return ret;
+  }
+
   RegisterService();
 
   return kIOReturnSuccess;
