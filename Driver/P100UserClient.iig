@@ -1,0 +1,27 @@
+#ifndef P100UserClient_h
+#define P100UserClient_h
+
+#include <DriverKit/IOUserClient.iig>
+
+class P100UserClient : public IOUserClient
+{
+protected:
+    static kern_return_t StaticGetDeviceInfo(
+        OSObject *target,
+        void *reference,
+        IOUserClientMethodArguments *arguments) LOCALONLY;
+
+    kern_return_t GetDeviceInfo(
+        void *reference,
+        IOUserClientMethodArguments *arguments) LOCALONLY;
+
+public:
+    virtual kern_return_t ExternalMethod(
+        uint64_t selector,
+        IOUserClientMethodArguments *arguments,
+        const IOUserClientMethodDispatch *dispatch,
+        OSObject *target,
+        void *reference) override;
+};
+
+#endif

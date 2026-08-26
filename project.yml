@@ -13,10 +13,16 @@ targets:
     sources:
       - path: Driver
 
+    configFiles:
+      Debug: Config/Signing.xcconfig
+      Release: Config/Signing.xcconfig
+
     settings:
       base:
-        PRODUCT_NAME: P100Driver
+        # System Extensions requires the .dext filename to equal its bundle ID.
+        PRODUCT_NAME: dev.tensorium.P100Driver
         PRODUCT_BUNDLE_IDENTIFIER: dev.tensorium.P100Driver
+        CODE_SIGN_STYLE: Automatic
 
         SDKROOT: driverkit
         DRIVERKIT_DEPLOYMENT_TARGET: "23.0"
@@ -25,6 +31,13 @@ targets:
         CODE_SIGN_ENTITLEMENTS: Driver/P100Driver.entitlements
 
         CLANG_CXX_LANGUAGE_STANDARD: c++20
+
+        # Xcode 26.6's IIG invocation omits Clang's resource headers.
+        # Keep this workaround in sync with `xcrun clang -print-resource-dir`.
+        HEADER_SEARCH_PATHS:
+          - "$(inherited)"
+          - "$(TOOLCHAIN_DIR)/usr/lib/clang/21/include"
+          - "$(SRCROOT)/Shared"
 
         OTHER_LDFLAGS:
           - "$(inherited)"
@@ -45,10 +58,15 @@ targets:
     sources:
       - path: HostApp
 
+    configFiles:
+      Debug: Config/Signing.xcconfig
+      Release: Config/Signing.xcconfig
+
     settings:
       base:
         PRODUCT_NAME: P100Host
         PRODUCT_BUNDLE_IDENTIFIER: dev.tensorium.P100Host
+        CODE_SIGN_STYLE: Automatic
 
         MACOSX_DEPLOYMENT_TARGET: "14.0"
 
@@ -58,11 +76,17 @@ targets:
         CLANG_ENABLE_OBJC_ARC: YES
         CLANG_CXX_LANGUAGE_STANDARD: c++20
 
+        HEADER_SEARCH_PATHS:
+          - "$(inherited)"
+          - "$(SRCROOT)/Shared"
+
     dependencies:
       - target: P100Driver
         embed: true
 
       - sdk: Foundation.framework
+      - sdk: AppKit.framework
+      - sdk: IOKit.framework
       - sdk: SystemExtensions.framework
 
     scheme:

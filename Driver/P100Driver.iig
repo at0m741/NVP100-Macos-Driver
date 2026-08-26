@@ -2,6 +2,7 @@
 #define P100Driver_h
 
 #include <DriverKit/IOService.iig>
+#include "P100Protocol.h"
 
 class P100Driver : public IOService
 {
@@ -11,6 +12,10 @@ public:
 
     virtual kern_return_t Start(IOService *provider) override;
     virtual kern_return_t Stop(IOService *provider) override;
+    virtual kern_return_t NewUserClient(uint32_t type,
+                                        IOUserClient **userClient) override;
+
+    kern_return_t CopyDeviceInfo(P100DeviceInfo *info) LOCALONLY;
 };
 
 #endif

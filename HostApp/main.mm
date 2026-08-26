@@ -1,64 +1,39 @@
-#import <Foundation/Foundation.h>
-#import <SystemExtensions/SystemExtensions.h>
+#import <AppKit/AppKit.h>
 
 #include <cstdlib>
+#include <cstdio>
+#include <cstring>
 
-static NSString *const kDriverIdentifier = @"dev.tensorium.P100Driver";
+#include "MenuBarController.h"
+#include "Probe.h"
+#include "RegistrySnapshot.h"
 
-@interface ExtensionDelegate : NSObject <OSSystemExtensionRequestDelegate>
-@end
-
-@implementation ExtensionDelegate
-
-- (void)requestNeedsUserApproval:(OSSystemExtensionRequest *)request
-{
-    NSLog(@"P100Host: user approval required");
-}
-
-- (OSSystemExtensionReplacementAction)
-request:(OSSystemExtensionRequest *)request
-actionForReplacingExtension:(OSSystemExtensionProperties *)existing
-withExtension:(OSSystemExtensionProperties *)extension
-{
-    NSLog(@"P100Host: replacing existing driver");
-    return OSSystemExtensionReplacementActionReplace;
-}
-
-- (void)request:(OSSystemExtensionRequest *)request
-didFinishWithResult:(OSSystemExtensionRequestResult)result
-{
-    NSLog(@"P100Host: activation finished, result=%ld", (long)result);
-    exit(EXIT_SUCCESS);
-}
-
-- (void)request:(OSSystemExtensionRequest *)request
-didFailWithError:(NSError *)error
-{
-    NSLog(@"P100Host: activation failed: %@", error);
-    exit(EXIT_FAILURE);
-}
-
-@end
-
-int main()
+int main(int argc, const char *argv[])
 {
     @autoreleasepool
     {
-        ExtensionDelegate *delegate = [ExtensionDelegate new];
+        if (argc == 2 && std::strcmp(argv[1], "--probe") == 0)
+            return RunProbe();
 
-        OSSystemExtensionRequest *request =
-            [OSSystemExtensionRequest
-                activationRequestForExtension:kDriverIdentifier
-                queue:dispatch_get_main_queue()];
+        if (argc == 2 && std::strcmp(argv[1], "--status") == 0)
+            return RunRegistryStatus();
 
-        request.delegate = delegate;
+        const bool activate =
+            argc == 2 && std::strcmp(argv[1], "--activate") == 0;
 
-        [[OSSystemExtensionManager sharedManager]
-            submitRequest:request];
+        if (argc != 1 && !activate) {
+            std::fprintf(stderr,
+                         "Usage: %s [--activate|--probe|--status]\n",
+                         argv[0]);
+            return EXIT_FAILURE;
+        }
 
-        NSLog(@"P100Host: activation request submitted");
-
-        [[NSRunLoop mainRunLoop] run];
+        NSApplication *application = [NSApplication sharedApplication];
+        __attribute__((objc_precise_lifetime)) MenuBarController *controller =
+            [MenuBarController new];
+        controller.activateOnLaunch = activate;
+        application.delegate = controller;
+        [application run];
     }
 
     return 0;

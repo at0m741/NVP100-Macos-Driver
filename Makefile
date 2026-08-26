@@ -1,5 +1,5 @@
 PROJECT := P100Driver.xcodeproj
-SCHEME  := P100Driver
+SCHEME  := P100Host
 CONFIG  := Debug
 
 .PHONY: all generate build clean rebuild path

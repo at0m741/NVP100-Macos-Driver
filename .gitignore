@@ -1,0 +1,28 @@
+# macOS metadata
+.DS_Store
+**/.DS_Store
+
+# Xcode per-user state
+**/xcuserdata/
+*.xcuserstate
+*.xccheckout
+*.xcscmblueprint
+
+# Build products
+DerivedData/
+build/
+*.xcarchive
+*.dSYM
+*.dSYM.zip
+
+# Local signing material and provisioning profiles
+/Config/Signing.local.xcconfig
+*.mobileprovision
+*.provisionprofile
+*.p12
+*.cer
+*.key
+*.pem
+
+# Local duplicate created by Xcode
+/P100Driver 2.xcodeproj/
